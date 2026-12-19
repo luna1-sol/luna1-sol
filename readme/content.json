@@ -27,27 +27,25 @@
       "desc": "Power control CLI for macOS",
       "lang": "Rust",
       "url": "https://github.com/luna1-sol/pwr-cli-mac"
-    },
-    {
-      "slug": "dotfiles",
-      "name": "dotfiles",
-      "desc": "macOS on nix-darwin + home-manager",
-      "lang": "Nix",
-      "url": "https://github.com/luna1-sol/dotfiles"
-    },
-    {
-      "slug": "traffic-information-board",
-      "name": "Traffic-information-board",
-      "desc": "Open campus 2026 exhibit",
-      "lang": "Go / TypeScript",
-      "url": "https://github.com/luna1-sol/Traffic-information-board"
     }
   ],
   "focus": [
-    ["Research", "Large Language Models, Cybersecurity"],
-    ["Interests", "LLM safety, Reverse engineering, Vulnerability analysis, Local LLMs & OSS, Competitive programming"],
-    ["Languages", "Rust, C, C++, Go, Swift, TypeScript, JavaScript, Python"],
-    ["Off hours", "Formula 1"]
+    [
+      "Research",
+      "Large Language Models, Cybersecurity"
+    ],
+    [
+      "Interests",
+      "LLM safety, Reverse engineering, Vulnerability analysis, Local LLMs & OSS, Competitive programming"
+    ],
+    [
+      "Languages",
+      "Rust, C, C++, Go, Swift, TypeScript, JavaScript, Python"
+    ],
+    [
+      "Off hours",
+      "Formula 1"
+    ]
   ],
   "contacts": [
     {
