@@ -143,6 +143,7 @@ query($login: String!) {
     }
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
       nodes {
+        name
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
         }
@@ -171,6 +172,8 @@ def load_data(login):
     cc = user["contributionsCollection"]
     langs = {}
     for repo in user["repositories"]["nodes"]:
+        if repo["name"] == login:  # this repo's own build script is not a project
+            continue
         for edge in repo["languages"]["edges"]:
             langs[edge["node"]["name"]] = langs.get(edge["node"]["name"], 0) + edge["size"]
     data = {
