@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install fonttools==4.55.3
+      - run: pip install fonttools==4.55.3 ephem==4.2.1
       - run: python readme/build.py
         env:
           GH_TOKEN: ${{ github.token }}

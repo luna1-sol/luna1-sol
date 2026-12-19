@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the profile README and its monochrome SVG panels.
 
-    pip install fonttools
+    pip install fonttools ephem
     GH_TOKEN=... python readme/build.py
 
 Text is drawn as outlines so the panels look the same everywhere GitHub
@@ -11,12 +11,12 @@ Without a token the last fetched numbers (data.json) are used.
 
 import datetime as dt
 import json
-import math
 import os
 import urllib.request
 from html import escape
 from pathlib import Path
 
+import ephem
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -234,36 +234,35 @@ def load_data(login):
 
 # ---------------------------------------------------------------- moon
 
-SYNODIC = 29.530588853
-NEW_MOON = dt.datetime(2000, 1, 6, 18, 14, tzinfo=dt.timezone.utc)
+# ephem works out where the moon really is; the named phases are the
+# moments it reaches them, so "Full moon" means within half a day of one.
+EVENTS = [
+    (ephem.previous_new_moon, ephem.next_new_moon, "New moon"),
+    (ephem.previous_first_quarter_moon, ephem.next_first_quarter_moon, "First quarter"),
+    (ephem.previous_full_moon, ephem.next_full_moon, "Full moon"),
+    (ephem.previous_last_quarter_moon, ephem.next_last_quarter_moon, "Last quarter"),
+]
 
 
-def moon_phase(now):
-    """Fraction of the lunar cycle: 0 new, 0.5 full."""
-    return ((now - NEW_MOON).total_seconds() / 86400 / SYNODIC) % 1
+def moon_state(now):
+    """The lit fraction (0-1), whether it is waxing, and the phase's name."""
+    date = ephem.Date(now.astimezone(dt.timezone.utc).replace(tzinfo=None))
+    lit = ephem.Moon(date).moon_phase
+    waxing = ephem.next_full_moon(date) < ephem.next_new_moon(date)
+    for previous, following, name in EVENTS:
+        if min(date - previous(date), following(date) - date) < 0.5:  # days
+            return lit, waxing, name
+    half = "crescent" if lit < 0.5 else "gibbous"
+    return lit, waxing, f'{"Waxing" if waxing else "Waning"} {half}'
 
 
-def moon_name(p):
-    for limit, name in [
-        (0.03, "New moon"),
-        (0.22, "Waxing crescent"),
-        (0.28, "First quarter"),
-        (0.47, "Waxing gibbous"),
-        (0.53, "Full moon"),
-        (0.72, "Waning gibbous"),
-        (0.78, "Last quarter"),
-        (0.97, "Waning crescent"),
-    ]:
-        if p < limit:
-            return name
-    return "New moon"
+def moon(cx, cy, r, lit, waxing, t):
+    """The disc as seen from the northern hemisphere: waxing lights the right.
 
-
-def moon(cx, cy, r, p, t):
-    """The disc as seen from the northern hemisphere: waxing lights the right."""
-    rx = r * abs(math.cos(2 * math.pi * p))
-    waxing = p < 0.5
-    gibbous = 0.25 < p < 0.75
+    The terminator is a half-ellipse; its width follows the lit fraction.
+    """
+    rx = r * abs(1 - 2 * lit)
+    gibbous = lit > 0.5
     outer = 1 if waxing else 0
     inner = outer if gibbous else 1 - outer
     m = t["moon"]
@@ -292,14 +291,13 @@ def moon(cx, cy, r, p, t):
 
 
 def hero(c, now, t):
-    p = moon_phase(now)
-    lit = round((1 - math.cos(2 * math.pi * p)) / 2 * 100)
+    lit, waxing, phase = moon_state(now)
     r = 100
     cx, cy = W - P - r - 24, 60 + r
     body = [
         label(f'{c["login"]} · {c["location"]}', P, 54, t["dim"]),
-        moon(cx, cy, r, p, t),
-        label(f"Moon today · {moon_name(p)} {lit}%", cx, 326, t["dim"], "middle"),
+        moon(cx, cy, r, lit, waxing, t),
+        label(f"Moon today · {phase} {round(lit * 100)}%", cx, 326, t["dim"], "middle"),
         title(c["name"], P - 6, 240, 140, t["fg"]),
         text(c["tagline"], P, 294, TITLE2, t["fg"], MED),
         text(c["subline"], P, 326, BODY, t["mid"]),
