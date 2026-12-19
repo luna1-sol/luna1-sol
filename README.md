@@ -1,6 +1,6 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" width="100%" alt="luna — LLM × Cybersecurity Researcher — Student at National College of Technology"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 245 / Languages: Rust 45.9%, Go 20.8%, TypeScript 18.5%, Nix 13.4% / Commits 157, Pull requests 27, Issues 25, Reviews 14"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 246 / Languages: Rust 39.4%, Go 17.8%, TypeScript 15.9%, Python 14.1% / Commits 158, Pull requests 27, Issues 25, Reviews 14"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" width="100%" alt="Projects"></picture>
 <a href="https://github.com/AxisAssistant/Axis"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-axis-dark.svg"><img src="assets/tile-axis-light.svg" width="100%" alt="Axis — Everybody&#x27;s personal AI assistant, C#"></picture></a>
