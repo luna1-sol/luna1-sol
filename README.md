@@ -1,78 +1,15 @@
-<!-- Header -->
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:1a1b27,100:7aa2f7&height=200&section=header&text=Hi,%20there!%20I'm%20luna!&fontSize=45&fontColor=c0caf5&animation=fadeIn&fontAlignY=38" />
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" width="100%" alt="luna — LLM × Cybersecurity Researcher — Student at National College of Technology"></picture>
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1000&color=7AA2F7&center=true&vCenter=true&width=600&lines=LLM+%C3%97+Cybersecurity+Researcher;Exploring+the+Security+of+AI;Using+AI+to+Build+Better+Defenses;Student+%40+National+College+of+Technology" />
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 245 / Languages: Rust 45.9%, Go 20.8%, TypeScript 18.5%, Nix 13.4% / Commits 157, Pull requests 27, Issues 25, Reviews 14"></picture>
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" width="100%" alt="Projects"></picture>
+<a href="https://github.com/AxisAssistant/Axis"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-axis-dark.svg"><img src="assets/tile-axis-light.svg" width="100%" alt="Axis — Everybody&#x27;s personal AI assistant, C#"></picture></a>
+<a href="https://github.com/luna1-sol/Apple-Music-RPC"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-apple-music-rpc-dark.svg"><img src="assets/tile-apple-music-rpc-light.svg" width="50%" alt="Apple-Music-RPC — Apple Music Discord rich presence, Rust"></picture></a><a href="https://github.com/luna1-sol/pwr-cli-mac"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-pwr-cli-mac-dark.svg"><img src="assets/tile-pwr-cli-mac-light.svg" width="50%" alt="pwr-cli-mac — Power control CLI for macOS, Rust"></picture></a>
+<a href="https://github.com/luna1-sol/dotfiles"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-dotfiles-dark.svg"><img src="assets/tile-dotfiles-light.svg" width="50%" alt="dotfiles — macOS on nix-darwin + home-manager, Nix"></picture></a><a href="https://github.com/luna1-sol/Traffic-information-board"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-traffic-information-board-dark.svg"><img src="assets/tile-traffic-information-board-light.svg" width="50%" alt="Traffic-information-board — Open campus 2026 exhibit, Go / TypeScript"></picture></a>
 
-## 🌙 Introduction
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-dark.svg"><img src="assets/focus-light.svg" width="100%" alt="Focus — Research: Large Language Models, Cybersecurity / Interests: LLM safety, Reverse engineering, Vulnerability analysis, Local LLMs &amp; OSS, Competitive programming / Languages: Rust, C, C++, Go, Swift, TypeScript, JavaScript, Python / Off hours: Formula 1"></picture>
 
-```rust
-struct Researcher {
-    name: &'static str,
-    affiliation: &'static str,
-    focus: [&'static str; 2],
-}
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-dark.svg"><img src="assets/contact-light.svg" width="100%" alt="Contact"></picture>
+<a href="https://x.com/luna1_ls"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-x-dark.svg"><img src="assets/contact-x-light.svg" width="50%" alt="X: @luna1_ls"></picture></a><a href="https://signal.me/#eu/Uc6NGaRwfxVDU8pYtd1eccTHsRGvQPjXH6GEFT_dCHVbXR8uaL5NTKXmAUT5unYu"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-signal-dark.svg"><img src="assets/contact-signal-light.svg" width="50%" alt="Signal: Message me"></picture></a>
 
-const LUNA: Researcher = Researcher {
-    name: "Luna",
-    affiliation: "National College of Technology",
-    focus: ["Large Language Models", "Cybersecurity"],
-};
-```
-
-I'm a student researcher at **National College of Technology**, working at the intersection of **Large Language Models** and **Cybersecurity**.
-
----
-
-## 🛠️ Skills
-
-<p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=rust,c,cpp,go,swift,ts,js,py&theme=dark" />
-  </a>
-</p>
-
----
-
-## 📚 Working On & Learning
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Large%20Language%20Models-1a1b27?style=for-the-badge&logo=huggingface&logoColor=FFD21E" />
-  <img src="https://img.shields.io/badge/Cybersecurity-1a1b27?style=for-the-badge&logo=kalilinux&logoColor=557C94" />
-  <img src="https://img.shields.io/badge/Competitive%20Programming-1a1b27?style=for-the-badge&logo=codeforces&logoColor=1F8ACB" />
-</p>
-
-- **LLMs** — how they work, how they fail, and how to make them safer
-- **Cybersecurity** — reverse engineering and vulnerability analysis
-- **Local LLMs & OSS** — running and building open-source tools for models on your own machine
-- **Competitive Programming** — algorithms and problem solving
-
----
-
-## 📮 Contacts
-
-<p align="center">
-  <a href="https://signal.me/#eu/Uc6NGaRwfxVDU8pYtd1eccTHsRGvQPjXH6GEFT_dCHVbXR8uaL5NTKXmAUT5unYu">
-    <img src="https://img.shields.io/badge/Signal-1a1b27?style=for-the-badge&logo=signal&logoColor=3A76F0" />
-  </a>
-</p>
-
----
-
-## 📊 GitHub Stats
-
-<p align="center">
-  <img alt="GitHub Stats" height="170px" src="https://github-readme-stats-neon-six-tcvav26z4d.vercel.app/api?username=luna1-sol&count_private=true&show_icons=true&theme=tokyonight&hide_border=true&include_all_commits=true&custom_title=luna's%20GitHub%20Stats" />
-  <img alt="Top Langs" height="170px" src="https://github-readme-stats-neon-six-tcvav26z4d.vercel.app/api/top-langs/?username=luna1-sol&theme=tokyonight&hide_border=true&layout=compact&hide=Jupyter%20Notebook,POV-RAY%20SDL,NSIS&exclude_repo=Cortex-RE" />
-</p>
-
-
-<!-- Footer -->
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:7aa2f7,100:1a1b27&height=120&section=footer" />
-</p>
+<a href="https://github.com/luna1-sol"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="luna — updated 2026-12-19"></picture></a>
