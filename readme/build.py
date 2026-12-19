@@ -35,25 +35,49 @@ THEMES = {
         "bg": "#0a0a0a",
         "top": "#161616",  # cards fade from this down to bg
         "edge": ("#ffffff", 0.09),  # hairline around each card
-        "line": "#242424",
-        "faint": "#3d3d3d",
-        "dim": "#757575",
-        "mid": "#a8a8a8",
+        "line": "#262626",
+        "dim": "#8e8e8e",
+        "mid": "#b0b0b0",
         "fg": "#f2f2f2",
-        "ramp": ["#1c1c1c", "#454545", "#7a7a7a", "#b5b5b5", "#f2f2f2"],
+        # data shades, quietest first; all but the first carry meaning
+        "ramp": ["#1f1f1f", "#6e6e6e", "#8e8e8e", "#bdbdbd", "#f2f2f2"],
+        # the moon is bright in both appearances; only its surroundings change
+        "moon": {"lit": ("#ffffff", "#c9c9c9"), "shade": "#2a2a2a", "rim": None},
     },
     "light": {
         "bg": "#f2f2f2",
         "top": "#fafafa",
         "edge": ("#000000", 0.07),
-        "line": "#e0e0e0",
-        "faint": "#c4c4c4",
-        "dim": "#8a8a8a",
-        "mid": "#595959",
+        "line": "#dedede",
+        "dim": "#6b6b6b",
+        "mid": "#555555",
         "fg": "#0a0a0a",
-        "ramp": ["#e6e6e6", "#bdbdbd", "#8c8c8c", "#525252", "#0a0a0a"],
+        "ramp": ["#e3e3e3", "#858585", "#6b6b6b", "#4a4a4a", "#0a0a0a"],
+        "moon": {"lit": ("#ffffff", "#ececec"), "shade": "#8f8f8f", "rim": "#8f8f8f"},
     },
 }
+
+# Text sizes follow the iOS text styles at the default size, and nothing
+# goes below the 11 pt minimum.
+LARGE, TITLE1, TITLE2, BODY, SUBHEAD, FOOTNOTE, CAPTION = 34, 28, 22, 17, 15, 13, 12
+
+
+def contrast(a, b):
+    def lum(c):
+        ch = [int(c[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        ch = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+for _name, _t in THEMES.items():
+    for _bg in (_t["bg"], _t["top"]):
+        for _key in ("dim", "mid", "fg"):  # text: 4.5:1
+            assert contrast(_t[_key], _bg) >= 4.5, (_name, _key, _bg)
+        for _shade in _t["ramp"][1:]:  # meaningful graphics: 3:1
+            assert contrast(_shade, _bg) >= 3, (_name, _shade, _bg)
 
 
 # ---------------------------------------------------------------- text
@@ -98,7 +122,7 @@ def text(s, x, y, size, fill, face=SANS, anchor="start", track=0.0):
     return f'<path fill="{fill}" d="{face.path(s, x, y, size, track)}"/>'
 
 
-def label(s, x, y, fill, anchor="start", size=13):
+def label(s, x, y, fill, anchor="start", size=FOOTNOTE):
     """A quiet caption above or beside the thing it names."""
     return text(s, x, y, size, fill, MED, anchor)
 
@@ -242,6 +266,7 @@ def moon(cx, cy, r, p, t):
     gibbous = 0.25 < p < 0.75
     outer = 1 if waxing else 0
     inner = outer if gibbous else 1 - outer
+    m = t["moon"]
     lit = (
         f"M{cx} {cy - r}A{r} {r} 0 0 {outer} {cx} {cy + r}"
         f"A{rx:.2f} {r} 0 0 {inner} {cx} {cy - r}Z"
@@ -250,11 +275,16 @@ def moon(cx, cy, r, p, t):
         f'<defs><radialGradient id="glow"><stop offset="0.6" stop-color="{t["fg"]}" '
         f'stop-opacity="0.10"/><stop offset="1" stop-color="{t["fg"]}" stop-opacity="0"/>'
         f'</radialGradient><radialGradient id="lit" cx="0.42" cy="0.36" r="0.75">'
-        f'<stop offset="0.35" stop-color="{t["fg"]}"/>'
-        f'<stop offset="1" stop-color="{t["ramp"][3]}"/></radialGradient></defs>'
+        f'<stop offset="0.35" stop-color="{m["lit"][0]}"/>'
+        f'<stop offset="1" stop-color="{m["lit"][1]}"/></radialGradient></defs>'
         f'<circle cx="{cx}" cy="{cy}" r="{r * 1.3:.0f}" fill="url(#glow)"/>'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["line"]}"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{m["shade"]}"/>'
         f'<path d="{lit}" fill="url(#lit)"/>'
+        + (  # on a light card the bright side needs an outline to hold its edge
+            f'<circle cx="{cx}" cy="{cy}" r="{r - 0.5}" fill="none" stroke="{m["rim"]}"/>'
+            if m["rim"]
+            else ""
+        )
     )
 
 
@@ -271,8 +301,8 @@ def hero(c, now, t):
         moon(cx, cy, r, p, t),
         label(f"Moon today · {moon_name(p)} {lit}%", cx, 326, t["dim"], "middle"),
         title(c["name"], P - 6, 240, 140, t["fg"]),
-        text(c["tagline"], P, 294, 22, t["fg"], MED),
-        text(c["subline"], P, 326, 16, t["mid"]),
+        text(c["tagline"], P, 294, TITLE2, t["fg"], MED),
+        text(c["subline"], P, 326, BODY, t["mid"]),
     ]
     alt = f'{c["name"]} — {c["tagline"]} — {c["subline"]}'
     return svg(W, 372, alt, body, t), alt
@@ -280,14 +310,15 @@ def hero(c, now, t):
 
 def github(c, d, t):
     body = [
-        title("GitHub", P, 62, 32, t["fg"]),
-        text(f'@{c["login"]}', W - P, 60, 14, t["dim"], MONO, "end"),
+        title("GitHub", P, 62, TITLE1, t["fg"]),
+        text(f'@{c["login"]}', W - P, 60, FOOTNOTE, t["dim"], MONO, "end"),
         rule(88, t),
-        text("Contributions in the last year", P, 126, 17, t["mid"]),
-        text(f'{d["total"]:,}', W - P, 126, 17, t["fg"], MONO, "end"),
+        text("Contributions in the last year", P, 126, BODY, t["mid"]),
+        text(f'{d["total"]:,}', W - P, 126, BODY, t["fg"], MONO, "end"),
     ]
 
-    # one dot per day, a column per week
+    # one dot per day, a column per week; busier days are both
+    # brighter and larger, so the shade never carries the count alone
     weeks = d["weeks"]
     pitch = (W - 2 * P) / len(weeks)
     dot = pitch * 0.36
@@ -302,13 +333,14 @@ def github(c, d, t):
             row = (day.weekday() + 1) % 7  # Sunday first
             level = 0 if not n else 1 + sum(n >= cut for cut in cuts)
             body.append(
-                f'<circle cx="{x:.1f}" cy="{top + row * pitch:.1f}" r="{dot:.2f}" '
+                f'<circle cx="{x:.1f}" cy="{top + row * pitch:.1f}" '
+                f'r="{pitch * (0.2 + 0.055 * level):.2f}" '
                 f'fill="{t["ramp"][level]}"/>'
             )
         month = dt.date.fromisoformat(week[0][0]).month
         if month != prev_month and prev_month is not None and x - last_x > 40:
             name = dt.date(2000, month, 1).strftime("%b")
-            body.append(label(name, x - dot, top + 7 * pitch + 14, t["dim"], size=11))
+            body.append(label(name, x - dot, top + 7 * pitch + 16, t["dim"], size=CAPTION))
             last_x = x
         prev_month = month
     y = round(top + 7 * pitch + 36)
@@ -317,8 +349,8 @@ def github(c, d, t):
     # languages: one bar, then the list
     langs = d["languages"][:4]
     total = sum(size for _, size in d["languages"]) or 1
-    shades = [t["fg"], t["mid"], t["dim"], t["faint"]]
-    body.append(text("Languages by code size", P, y + 38, 17, t["mid"]))
+    shades = t["ramp"][:0:-1]
+    body.append(text("Languages by code size", P, y + 38, BODY, t["mid"]))
     x, bar_y = P, y + 58
     body.append(
         f'<clipPath id="pill"><rect x="{P}" y="{bar_y}" width="{W - 2 * P}" height="8" rx="4"/>'
@@ -343,8 +375,8 @@ def github(c, d, t):
         ry = bar_y + 44 + (i % rows) * 32
         body += [
             f'<circle cx="{cx0 + 5.5}" cy="{ry - 5.5}" r="5.5" fill="{shades[i]}"/>',
-            text(name, cx0 + 24, ry, 16, t["fg"]),
-            text(f"{size / total * 100:.1f}%", cx0 + col_w, ry, 15, t["mid"], MONO, "end"),
+            text(name, cx0 + 24, ry, BODY, t["fg"]),
+            text(f"{size / total * 100:.1f}%", cx0 + col_w, ry, SUBHEAD, t["mid"], MONO, "end"),
         ]
         if i % rows < rows - 1:
             body.append(rule(ry + 11, t, cx0, cx0 + col_w))
@@ -356,7 +388,7 @@ def github(c, d, t):
     for i, (name, n) in enumerate(d["stats"].items()):
         body += [
             label(name, P + cell * i, y + 36, t["dim"]),
-            title(f"{n:,}", P + cell * i - 1, y + 80, 40, t["fg"]),
+            title(f"{n:,}", P + cell * i - 1, y + 76, LARGE, t["fg"]),
         ]
     stats = ", ".join(f"{k} {v:,}" for k, v in d["stats"].items())
     top_langs = ", ".join(f"{n} {s / total * 100:.1f}%" for n, s in langs)
@@ -364,13 +396,13 @@ def github(c, d, t):
         f'GitHub — Contributions in the last year: {d["total"]:,} / '
         f"Languages: {top_langs} / {stats}"
     )
-    return svg(W, y + 112, alt, body, t), alt
+    return svg(W, y + 108, alt, body, t), alt
 
 
 def heading(name, note, t):
     body = [
-        title(name, P, 55, 32, t["fg"]),
-        text(note, W - P, 52, 14, t["dim"], MONO, "end"),
+        title(name, P, 54, TITLE1, t["fg"]),
+        text(note, W - P, 52, FOOTNOTE, t["dim"], MONO, "end"),
     ]
     return svg(W, 88, name, body, t), name
 
@@ -388,11 +420,11 @@ def tile(item, wide, side, t):
     """A project card. Half-width cards leave a gutter on their inner side."""
     w = W if wide else W // 2
     x0, x1 = (4, w) if side == "right" else (0, w if wide else w - 4)
-    h = 184
+    h = 168
     body = [
         label(" · ".join(filter(None, [item["lang"], item.get("owner")])), x0 + P, 48, t["dim"]),
-        title(item["name"], x0 + P - 1, h - 62, 27, t["fg"]),
-        text(item["desc"], x0 + P, h - 34, 15, t["mid"]),
+        title(item["name"], x0 + P - 1, h - 60, TITLE2, t["fg"]),
+        text(item["desc"], x0 + P, h - 34, SUBHEAD, t["mid"]),
         go(x1 - P - 15, h - P - 15, t),
     ]
     alt = f'{item["name"]} — {item["desc"]}, {item["lang"]}'
@@ -400,14 +432,14 @@ def tile(item, wide, side, t):
 
 
 def focus(c, t):
-    body = [title("Focus", P, 62, 32, t["fg"]), rule(88, t)]
+    body = [title("Focus", P, 62, TITLE1, t["fg"]), rule(88, t)]
     y, col = 88, 252
     for i, (key, value) in enumerate(c["focus"]):
-        lines = wrap(value, SANS, 17, W - P - col)
-        body.append(text(key, P, y + 40, 16, t["mid"]))
+        lines = wrap(value, SANS, BODY, W - P - col)
+        body.append(text(key, P, y + 40, BODY, t["mid"]))
         for j, line in enumerate(lines):
-            body.append(text(line, col, y + 40 + j * 28, 17, t["fg"]))
-        y += 62 + (len(lines) - 1) * 28
+            body.append(text(line, col, y + 40 + j * 26, BODY, t["fg"]))
+        y += 62 + (len(lines) - 1) * 26
         if i < len(c["focus"]) - 1:
             body.append(rule(y, t))
     alt = "Focus — " + " / ".join(f"{k}: {v}" for k, v in c["focus"])
@@ -419,7 +451,7 @@ def contact(item, side, t):
     x0, x1 = (4, w) if side == "right" else (0, w - 4)
     body = [
         label(item["label"], x0 + P, 36, t["dim"]),
-        text(item["value"], x0 + P, 64, 19, t["fg"], MED),
+        text(item["value"], x0 + P, 64, BODY, t["fg"], BOLD),
         go(x1 - P - 15, 46, t),
     ]
     alt = f'{item["label"]}: {item["value"]}'
@@ -428,7 +460,7 @@ def contact(item, side, t):
 
 def footer(c, now, t):
     body = [
-        title(c["name"], P, 43, 19, t["fg"]),
+        title(c["name"], P, 43, BODY, t["fg"]),
         label(f"Updated {now:%Y-%m-%d}", W - P, 42, t["dim"], "end"),
     ]
     alt = f'{c["name"]} — updated {now:%Y-%m-%d}'
