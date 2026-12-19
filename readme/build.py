@@ -28,11 +28,13 @@ ASSETS = ROOT / "assets"
 
 W = 840  # panel width
 P = 32  # inner padding
-R = 12  # corner radius
+R = 22  # corner radius
 
 THEMES = {
     "dark": {
         "bg": "#0a0a0a",
+        "top": "#161616",  # cards fade from this down to bg
+        "edge": ("#ffffff", 0.09),  # hairline around each card
         "line": "#242424",
         "faint": "#3d3d3d",
         "dim": "#757575",
@@ -41,7 +43,9 @@ THEMES = {
         "ramp": ["#1c1c1c", "#454545", "#7a7a7a", "#b5b5b5", "#f2f2f2"],
     },
     "light": {
-        "bg": "#f5f5f5",
+        "bg": "#f2f2f2",
+        "top": "#fafafa",
+        "edge": ("#000000", 0.07),
         "line": "#e0e0e0",
         "faint": "#c4c4c4",
         "dim": "#8a8a8a",
@@ -82,6 +86,7 @@ class Face:
 
 
 SANS = Face("Geist.ttf", 400)
+MED = Face("Geist.ttf", 500)
 BOLD = Face("Geist.ttf", 600)
 MONO = Face("GeistMono.ttf", 400)
 
@@ -93,9 +98,14 @@ def text(s, x, y, size, fill, face=SANS, anchor="start", track=0.0):
     return f'<path fill="{fill}" d="{face.path(s, x, y, size, track)}"/>'
 
 
-def label(s, x, y, fill, anchor="start", size=11):
-    """Small spaced capitals in the monospace face."""
-    return text(s.upper(), x, y, size, fill, MONO, anchor, track=size * 0.09)
+def label(s, x, y, fill, anchor="start", size=13):
+    """A quiet caption above or beside the thing it names."""
+    return text(s, x, y, size, fill, MED, anchor)
+
+
+def title(s, x, y, size, fill, anchor="start"):
+    """Headlines sit tight, the larger the tighter."""
+    return text(s, x, y, size, fill, BOLD, anchor, track=-size * 0.022)
 
 
 def wrap(s, face, size, width):
@@ -121,7 +131,11 @@ def svg(width, height, alt, body, t, x0=0, x1=None):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" aria-label="{escape(alt)}">'
         f"<title>{escape(alt)}</title>"
-        f'<rect x="{x0}" width="{x1 - x0}" height="{height}" rx="{R}" fill="{t["bg"]}"/>'
+        f'<defs><linearGradient id="card" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{t["top"]}"/><stop offset="1" stop-color="{t["bg"]}"/>'
+        f"</linearGradient></defs>"
+        f'<rect x="{x0 + 0.5}" y="0.5" width="{x1 - x0 - 1}" height="{height - 1}" rx="{R}" '
+        f'fill="url(#card)" stroke="{t["edge"][0]}" stroke-opacity="{t["edge"][1]}"/>'
         f'{"".join(body)}</svg>\n'
     )
 
@@ -233,8 +247,14 @@ def moon(cx, cy, r, p, t):
         f"A{rx:.2f} {r} 0 0 {inner} {cx} {cy - r}Z"
     )
     return (
+        f'<defs><radialGradient id="glow"><stop offset="0.6" stop-color="{t["fg"]}" '
+        f'stop-opacity="0.10"/><stop offset="1" stop-color="{t["fg"]}" stop-opacity="0"/>'
+        f'</radialGradient><radialGradient id="lit" cx="0.42" cy="0.36" r="0.75">'
+        f'<stop offset="0.35" stop-color="{t["fg"]}"/>'
+        f'<stop offset="1" stop-color="{t["ramp"][3]}"/></radialGradient></defs>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r * 1.3:.0f}" fill="url(#glow)"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["line"]}"/>'
-        f'<path d="{lit}" fill="{t["fg"]}"/>'
+        f'<path d="{lit}" fill="url(#lit)"/>'
     )
 
 
@@ -244,23 +264,23 @@ def moon(cx, cy, r, p, t):
 def hero(c, now, t):
     p = moon_phase(now)
     lit = round((1 - math.cos(2 * math.pi * p)) / 2 * 100)
-    r = 108
-    cx, cy = W - P - r, 40 + r
+    r = 100
+    cx, cy = W - P - r - 24, 60 + r
     body = [
-        label(f'{c["login"]} · {c["location"]}', P, 52, t["dim"], size=12),
+        label(f'{c["login"]} · {c["location"]}', P, 54, t["dim"]),
         moon(cx, cy, r, p, t),
-        label(f"Moon today · {moon_name(p)} {lit}%", W - P, 320, t["dim"], "end"),
-        text(c["name"], P - 6, 236, 136, t["fg"], BOLD, track=-3),
-        text(c["tagline"], P, 290, 21, t["fg"]),
-        text(c["subline"], P, 320, 15, t["mid"]),
+        label(f"Moon today · {moon_name(p)} {lit}%", cx, 326, t["dim"], "middle"),
+        title(c["name"], P - 6, 240, 140, t["fg"]),
+        text(c["tagline"], P, 294, 22, t["fg"], MED),
+        text(c["subline"], P, 326, 16, t["mid"]),
     ]
     alt = f'{c["name"]} — {c["tagline"]} — {c["subline"]}'
-    return svg(W, 356, alt, body, t), alt
+    return svg(W, 372, alt, body, t), alt
 
 
 def github(c, d, t):
     body = [
-        text("GitHub", P, 62, 30, t["fg"], BOLD),
+        title("GitHub", P, 62, 32, t["fg"]),
         text(f'@{c["login"]}', W - P, 60, 14, t["dim"], MONO, "end"),
         rule(88, t),
         text("Contributions in the last year", P, 126, 17, t["mid"]),
@@ -288,7 +308,7 @@ def github(c, d, t):
         month = dt.date.fromisoformat(week[0][0]).month
         if month != prev_month and prev_month is not None and x - last_x > 40:
             name = dt.date(2000, month, 1).strftime("%b")
-            body.append(label(name, x - dot, top + 7 * pitch + 14, t["dim"]))
+            body.append(label(name, x - dot, top + 7 * pitch + 14, t["dim"], size=11))
             last_x = x
         prev_month = month
     y = round(top + 7 * pitch + 36)
@@ -300,17 +320,21 @@ def github(c, d, t):
     shades = [t["fg"], t["mid"], t["dim"], t["faint"]]
     body.append(text("Languages by code size", P, y + 38, 17, t["mid"]))
     x, bar_y = P, y + 58
+    body.append(
+        f'<clipPath id="pill"><rect x="{P}" y="{bar_y}" width="{W - 2 * P}" height="8" rx="4"/>'
+        f"</clipPath>"
+    )
     for i, (name, size) in enumerate(langs):
         w = (W - 2 * P) * size / total
         body.append(
             f'<rect x="{x:.1f}" y="{bar_y}" width="{max(w - 2, 1):.1f}" height="8" '
-            f'rx="1" fill="{shades[i]}"/>'
+            f'clip-path="url(#pill)" fill="{shades[i]}"/>'
         )
         x += w
     if W - P - x > 3:  # everything outside the top four
         body.append(
-            f'<rect x="{x:.1f}" y="{bar_y}" width="{W - P - x:.1f}" height="8" rx="1" '
-            f'fill="{t["line"]}"/>'
+            f'<rect x="{x:.1f}" y="{bar_y}" width="{W - P - x:.1f}" height="8" '
+            f'clip-path="url(#pill)" fill="{t["line"]}"/>'
         )
     col_w = (W - 2 * P - 48) / 2
     rows = (len(langs) + 1) // 2
@@ -318,7 +342,7 @@ def github(c, d, t):
         cx0 = P + (i // rows) * (col_w + 48)
         ry = bar_y + 44 + (i % rows) * 32
         body += [
-            f'<rect x="{cx0}" y="{ry - 11}" width="11" height="11" rx="1" fill="{shades[i]}"/>',
+            f'<circle cx="{cx0 + 5.5}" cy="{ry - 5.5}" r="5.5" fill="{shades[i]}"/>',
             text(name, cx0 + 24, ry, 16, t["fg"]),
             text(f"{size / total * 100:.1f}%", cx0 + col_w, ry, 15, t["mid"], MONO, "end"),
         ]
@@ -332,7 +356,7 @@ def github(c, d, t):
     for i, (name, n) in enumerate(d["stats"].items()):
         body += [
             label(name, P + cell * i, y + 36, t["dim"]),
-            text(f"{n:,}", P + cell * i - 1, y + 78, 34, t["fg"], MONO),
+            title(f"{n:,}", P + cell * i - 1, y + 80, 40, t["fg"]),
         ]
     stats = ", ".join(f"{k} {v:,}" for k, v in d["stats"].items())
     top_langs = ", ".join(f"{n} {s / total * 100:.1f}%" for n, s in langs)
@@ -340,35 +364,43 @@ def github(c, d, t):
         f'GitHub — Contributions in the last year: {d["total"]:,} / '
         f"Languages: {top_langs} / {stats}"
     )
-    return svg(W, y + 108, alt, body, t), alt
+    return svg(W, y + 112, alt, body, t), alt
 
 
-def heading(title, note, t):
+def heading(name, note, t):
     body = [
-        text(title, P, 54, 30, t["fg"], BOLD),
+        title(name, P, 55, 32, t["fg"]),
         text(note, W - P, 52, 14, t["dim"], MONO, "end"),
     ]
-    return svg(W, 84, title, body, t), title
+    return svg(W, 88, name, body, t), name
+
+
+def go(cx, cy, t):
+    """The round "open" button in a card's corner."""
+    return (
+        f'<circle cx="{cx}" cy="{cy}" r="15" fill="{t["line"]}"/>'
+        f'<path d="M{cx - 2.5} {cy - 5.5}l5.5 5.5l-5.5 5.5" fill="none" stroke="{t["fg"]}" '
+        f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
 
 
 def tile(item, wide, side, t):
     """A project card. Half-width cards leave a gutter on their inner side."""
     w = W if wide else W // 2
     x0, x1 = (4, w) if side == "right" else (0, w if wide else w - 4)
-    h = 172
+    h = 184
     body = [
-        label(item["lang"], x0 + P, 46, t["dim"]),
-        text(item["name"], x0 + P - 1, h - 60, 25, t["fg"], BOLD),
-        text(item["desc"], x0 + P, h - 32, 14, t["mid"]),
+        label(" · ".join(filter(None, [item["lang"], item.get("owner")])), x0 + P, 48, t["dim"]),
+        title(item["name"], x0 + P - 1, h - 62, 27, t["fg"]),
+        text(item["desc"], x0 + P, h - 34, 15, t["mid"]),
+        go(x1 - P - 15, h - P - 15, t),
     ]
-    if item.get("owner"):
-        body.append(label(item["owner"], x1 - P, 46, t["dim"], "end"))
     alt = f'{item["name"]} — {item["desc"]}, {item["lang"]}'
     return svg(w, h, alt, body, t, x0, x1), alt
 
 
 def focus(c, t):
-    body = [text("Focus", P, 62, 30, t["fg"], BOLD), rule(88, t)]
+    body = [title("Focus", P, 62, 32, t["fg"]), rule(88, t)]
     y, col = 88, 252
     for i, (key, value) in enumerate(c["focus"]):
         lines = wrap(value, SANS, 17, W - P - col)
@@ -386,16 +418,17 @@ def contact(item, side, t):
     w = W // 2
     x0, x1 = (4, w) if side == "right" else (0, w - 4)
     body = [
-        label(item["label"], x0 + P, 44, t["dim"]),
-        text(item["value"], x1 - P, 46, 17, t["fg"], anchor="end"),
+        label(item["label"], x0 + P, 36, t["dim"]),
+        text(item["value"], x0 + P, 64, 19, t["fg"], MED),
+        go(x1 - P - 15, 46, t),
     ]
     alt = f'{item["label"]}: {item["value"]}'
-    return svg(w, 76, alt, body, t, x0, x1), alt
+    return svg(w, 92, alt, body, t, x0, x1), alt
 
 
 def footer(c, now, t):
     body = [
-        text(c["name"], P, 43, 18, t["fg"], BOLD),
+        title(c["name"], P, 43, 19, t["fg"]),
         label(f"Updated {now:%Y-%m-%d}", W - P, 42, t["dim"], "end"),
     ]
     alt = f'{c["name"]} — updated {now:%Y-%m-%d}'
