@@ -1,6 +1,6 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" width="100%" alt="Luna — LLM × Cybersecurity Researcher — Student at National College of Technology"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 252 / Languages: Rust 45.9%, Go 20.8%, TypeScript 18.5%, Nix 13.4% / Commits 164, Pull requests 27, Issues 25, Reviews 14"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="100%" alt="GitHub — Contributions in the last year: 253 / Languages: Rust 45.9%, Go 20.8%, TypeScript 18.5%, Nix 13.4% / Commits 164, Pull requests 27, Issues 25, Reviews 15"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" width="100%" alt="Projects"></picture>
 <a href="https://github.com/AxisAssistant/Axis"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tile-axis-dark.svg"><img src="assets/tile-axis-light.svg" width="100%" alt="Axis — Everybody&#x27;s personal AI assistant, C#"></picture></a>
@@ -11,4 +11,4 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-dark.svg"><img src="assets/contact-light.svg" width="100%" alt="Contact"></picture>
 <a href="https://x.com/luna1_ls"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-x-dark.svg"><img src="assets/contact-x-light.svg" width="50%" alt="X: @luna1_ls"></picture></a><a href="https://signal.me/#eu/Uc6NGaRwfxVDU8pYtd1eccTHsRGvQPjXH6GEFT_dCHVbXR8uaL5NTKXmAUT5unYu"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-signal-dark.svg"><img src="assets/contact-signal-light.svg" width="50%" alt="Signal: Message me"></picture></a>
 
-<a href="https://github.com/luna1-sol"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Luna — updated 2026-12-19"></picture></a>
+<a href="https://github.com/luna1-sol"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Luna — updated 2026-12-20"></picture></a>
