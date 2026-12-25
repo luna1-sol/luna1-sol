@@ -11,4 +11,4 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-dark.svg"><img src="assets/contact-light.svg" width="100%" alt="Contact"></picture>
 <a href="https://x.com/luna1_ls"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-x-dark.svg"><img src="assets/contact-x-light.svg" width="50%" alt="X: @luna1_ls"></picture></a><a href="https://signal.me/#eu/Uc6NGaRwfxVDU8pYtd1eccTHsRGvQPjXH6GEFT_dCHVbXR8uaL5NTKXmAUT5unYu"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-signal-dark.svg"><img src="assets/contact-signal-light.svg" width="50%" alt="Signal: Message me"></picture></a>
 
-<a href="https://github.com/luna1-sol"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Luna — updated 2026-12-24"></picture></a>
+<a href="https://github.com/luna1-sol"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" width="100%" alt="Luna — updated 2026-12-25"></picture></a>
